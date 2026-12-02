@@ -2,97 +2,97 @@
   "schemaVersion": 2,
   "isExample": false,
   "region": "KR",
-  "publicationSequence": 82,
-  "generatedAt": "2026-12-01T06:57:40.5366081+00:00",
+  "publicationSequence": 83,
+  "generatedAt": "2026-12-02T05:52:00.8545511+00:00",
   "content": {
-    "revision": 82,
+    "revision": 83,
     "schemaVersion": 2,
     "region": "KR",
-    "path": "revisions/000082.json",
-    "sha256": "95b9ba705a3ec1d3b46f7d54b8ffe5aa652e16777afee813b04f8b8f5db72ab4",
-    "bytes": 193647
+    "path": "revisions/000083.json",
+    "sha256": "f9a11de6ff734b3e657354de83f39eb358256b54da589f36f2c0a7450bffcce4",
+    "bytes": 197186
   },
   "health": {
     "sources": [
       {
         "id": "kr-curated:v8-ce-template",
-        "lastAttemptAt": "2026-12-01T06:57:38.03952+00:00",
-        "lastSuccessAt": "2026-12-01T06:57:38.03952+00:00",
+        "lastAttemptAt": "2026-12-02T05:51:58.203388+00:00",
+        "lastSuccessAt": "2026-12-02T05:51:58.203388+00:00",
         "lastResult": "partial",
         "completeCoverage": false,
-        "comparedContentRevision": 82,
+        "comparedContentRevision": 83,
         "pendingChanges": []
       },
       {
         "id": "kr-notices",
-        "lastAttemptAt": "2026-12-01T06:57:35.0218051+00:00",
-        "lastSuccessAt": "2026-12-01T06:57:07.208091+00:00",
+        "lastAttemptAt": "2026-12-02T05:51:55.535267+00:00",
+        "lastSuccessAt": "2026-12-02T05:51:28.182179+00:00",
         "lastResult": "partial",
         "completeCoverage": false,
-        "comparedContentRevision": 82,
+        "comparedContentRevision": 83,
         "pendingChanges": []
       },
       {
         "id": "kr-events",
-        "lastAttemptAt": "2026-12-01T06:57:07.2079472+00:00",
-        "lastSuccessAt": "2026-12-01T06:57:04.8537718+00:00",
+        "lastAttemptAt": "2026-12-02T05:51:28.1820141+00:00",
+        "lastSuccessAt": "2026-12-02T05:51:25.6563289+00:00",
         "lastResult": "partial",
         "completeCoverage": false,
-        "comparedContentRevision": 82,
+        "comparedContentRevision": 83,
         "pendingChanges": []
       },
       {
         "id": "kr-patch-catalog",
-        "lastAttemptAt": "2026-12-01T06:57:35.8629957+00:00",
-        "lastSuccessAt": "2026-12-01T06:57:35.021814+00:00",
+        "lastAttemptAt": "2026-12-02T05:51:56.3418601+00:00",
+        "lastSuccessAt": "2026-12-02T05:51:55.5352747+00:00",
         "lastResult": "partial",
         "completeCoverage": false,
-        "comparedContentRevision": 82,
+        "comparedContentRevision": 83,
         "pendingChanges": []
       },
       {
         "id": "kr-curated:v8-gm-live",
-        "lastAttemptAt": "2026-12-01T06:57:36.3085663+00:00",
-        "lastSuccessAt": "2026-12-01T06:57:36.3085663+00:00",
+        "lastAttemptAt": "2026-12-02T05:51:56.8005199+00:00",
+        "lastSuccessAt": "2026-12-02T05:51:56.8005199+00:00",
         "lastResult": "partial",
         "completeCoverage": false,
-        "comparedContentRevision": 82,
+        "comparedContentRevision": 83,
         "pendingChanges": []
       },
       {
         "id": "kr-curated:v8-ce-shop",
-        "lastAttemptAt": "2026-12-01T06:57:36.6520376+00:00",
-        "lastSuccessAt": "2026-12-01T06:57:36.6520376+00:00",
+        "lastAttemptAt": "2026-12-02T05:51:57.0523441+00:00",
+        "lastSuccessAt": "2026-12-02T05:51:57.0523441+00:00",
         "lastResult": "partial",
         "completeCoverage": false,
-        "comparedContentRevision": 82,
+        "comparedContentRevision": 83,
         "pendingChanges": []
       },
       {
         "id": "kr-curated:series12-patch",
-        "lastAttemptAt": "2026-12-01T06:57:38.8444789+00:00",
-        "lastSuccessAt": "2026-12-01T06:57:38.8444789+00:00",
+        "lastAttemptAt": "2026-12-02T05:51:58.975527+00:00",
+        "lastSuccessAt": "2026-12-02T05:51:58.975527+00:00",
         "lastResult": "partial",
         "completeCoverage": false,
-        "comparedContentRevision": 82,
+        "comparedContentRevision": 83,
         "pendingChanges": []
       },
       {
         "id": "kr-curated:series12-open",
-        "lastAttemptAt": "2026-12-01T06:57:39.211372+00:00",
-        "lastSuccessAt": "2026-12-01T06:57:39.211372+00:00",
+        "lastAttemptAt": "2026-12-02T05:51:59.3758198+00:00",
+        "lastSuccessAt": "2026-12-02T05:51:59.3758198+00:00",
         "lastResult": "partial",
         "completeCoverage": false,
-        "comparedContentRevision": 82,
+        "comparedContentRevision": 83,
         "pendingChanges": []
       },
       {
         "id": "kr-curated:ccrc2027",
-        "lastAttemptAt": "2026-12-01T06:57:39.4980395+00:00",
-        "lastSuccessAt": "2026-12-01T06:57:39.4980395+00:00",
+        "lastAttemptAt": "2026-12-02T05:51:59.6237+00:00",
+        "lastSuccessAt": "2026-12-02T05:51:59.6237+00:00",
         "lastResult": "partial",
         "completeCoverage": false,
-        "comparedContentRevision": 82,
+        "comparedContentRevision": 83,
         "pendingChanges": []
       }
     ]
