@@ -194,6 +194,7 @@ PublicationChecks.Run(Check);
 ActivityAndHidingChecks.Run(Check);
 NotificationChecks.Run(Check);
 WeeklyScheduleChecks.Run(Check);
+CalendarTimeInputChecks.Run(Check);
 HousingLotteryChecks.Run(Check);
 CalendarSearchChecks.Run(Check);
 OfficialLinkChecks.Run(Check);

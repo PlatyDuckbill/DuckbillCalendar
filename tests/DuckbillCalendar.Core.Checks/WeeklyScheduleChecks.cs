@@ -24,9 +24,14 @@ internal static class WeeklyScheduleChecks
         check(WeeklySchedulePlanner.Plan(state with { Entries = [entries[0] with { CategoryId = "" }] },request).NewCount == 8,"Different categories do not collide");
         check(WeeklySchedulePlanner.Plan(state,request with { Days = [] }).Errors.Contains("NoWeekdays"),"An empty weekday pattern cannot register");
         check(WeeklySchedulePlanner.Plan(state,request with { Days = [new(DayOfWeek.Monday,"20:00"),new(DayOfWeek.Monday,"21:00")] }).Errors.Contains("DuplicateWeekday"),"Duplicate weekday definitions are rejected");
-        foreach (var time in new[] { "24:00","18:60","unknown" })
+        foreach (var time in new[] { "24:00","18:60","2400","1860","unknown" })
             check(!WeeklySchedulePlanner.Plan(state,request with { Days = [new(DayOfWeek.Monday,time)] }).IsValid,"Invalid weekly clock is rejected: " + time);
         check(WeeklySchedulePlanner.Plan(state,request with { Days = [new(DayOfWeek.Monday,"8:05")] }).Occurrences.All(o => o.When.Hour == 8 && o.When.Minute == 5),"Convenient single-digit hour entry is normalized to exact time");
+        var compact = WeeklySchedulePlanner.Plan(state,request with { Days = [new(DayOfWeek.Monday,"2130"),new(DayOfWeek.Sunday,"930")] });
+        var colon = WeeklySchedulePlanner.Plan(state,request with { Days = [new(DayOfWeek.Monday,"21:30"),new(DayOfWeek.Sunday,"9:30")] });
+        check(compact.IsValid && compact.Occurrences.SequenceEqual(colon.Occurrences),"Compact weekly clocks produce the same Korean dates and times as colon-separated clocks");
+        var compactDuplicate = WeeklySchedulePlanner.Plan(state with { Entries = entries },request with { Days = [new(DayOfWeek.Monday,"2000"),new(DayOfWeek.Sunday,"1800")] });
+        check(compactDuplicate.IsValid && compactDuplicate.NewCount == 0 && compactDuplicate.ExistingCount == 8,"Compact clock input cannot duplicate existing colon-separated schedules");
         check(!WeeklySchedulePlanner.Plan(state,request with { Weeks = 0 }).IsValid && !WeeklySchedulePlanner.Plan(state,request with { Weeks = 53 }).IsValid,"Registration range is bounded to one through fifty-two weeks");
         check(!WeeklySchedulePlanner.Plan(state,request with { IntervalWeeks = 0 }).IsValid,"A zero recurrence interval is rejected");
         check(!WeeklySchedulePlanner.Plan(state,request with { StartDate = new(2100,12,27) }).IsValid,"A range outside the supported calendar years cannot partially register");

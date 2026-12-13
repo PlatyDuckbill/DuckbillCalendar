@@ -1415,8 +1415,8 @@ internal sealed partial class MainWindow : Window
                 if (SubscriptionTime.NeedsExistingExpiryTime(previous?.When, chargeHours, model.Now, chargeMinutes))
                 {
                     ImGui.Spacing(); UiWidgets.Wrapped("기존 만료 시각이 필요합니다. (한국 시간)");
-                    ImGui.SetNextItemWidth(f * 8); if (ImGui.InputTextWithHint("###chargeBasisTime", "HH:mm", ref chargeBasisTime, 6)) editorError = "";
-                    if (ImGui.IsItemHovered()) UiWidgets.Tooltip("등록된 만료일에 시각이 없어 시간 충전의 기준을 정해야 합니다. 기존 이용권의 실제 만료 시각을 입력하세요.");
+                    ImGui.SetNextItemWidth(f * 8); if (ImGui.InputTextWithHint("###chargeBasisTime", "21:30 / 2130", ref chargeBasisTime, 6)) editorError = "";
+                    if (ImGui.IsItemHovered()) UiWidgets.Tooltip("등록된 만료일에 시각이 없어 시간 충전의 기준을 정해야 합니다. 기존 이용권의 실제 만료 시각을 입력하세요. 예: 21:30 또는 2130");
                 }
                 if (TryChargeBoundary(out var expiry, out var chargeError))
                 {
@@ -1435,8 +1435,8 @@ internal sealed partial class MainWindow : Window
                 if (ImGui.Checkbox("시간 지정", ref timed)) editDateOnly = !timed;
                 if (timed)
                 {
-                    ImGui.SetNextItemWidth(f * 8); ImGui.InputTextWithHint("###entryTime", "HH:mm", ref editTime, 6);
-                    if (ImGui.IsItemHovered()) UiWidgets.Tooltip("한국 시간 · 24시간 형식");
+                    ImGui.SetNextItemWidth(f * 8); ImGui.InputTextWithHint("###entryTime", "21:30 / 2130", ref editTime, 6);
+                    if (ImGui.IsItemHovered()) UiWidgets.Tooltip("한국 시간 · 24시간 형식 · 예: 21:30 또는 2130, 9:30 또는 930");
                 }
             }
             if (!subscriptionEditor && ImGui.TreeNode("메모 추가"))
@@ -1484,7 +1484,7 @@ internal sealed partial class MainWindow : Window
             if (editDateOnly) boundary = CalendarBoundary.Date(date);
             else
             {
-                if (!TimeOnly.TryParseExact(editTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time)) { editorError = "시각을 HH:mm 형식으로 입력하세요."; return false; }
+                if (!CalendarTimeInput.TryParse(editTime, out var time)) { editorError = "시각을 21:30 또는 2130처럼 입력하세요. (00:00~23:59)"; return false; }
                 boundary = CalendarBoundary.Instant(new DateTimeOffset(date.ToDateTime(time), TimeSpan.FromHours(9)));
             }
         }
@@ -1524,8 +1524,8 @@ internal sealed partial class MainWindow : Window
         var previous = ExistingSubscription();
         if (SubscriptionTime.NeedsExistingExpiryTime(previous?.When, chargeHours, model.Now, chargeMinutes))
         {
-            if (!TimeOnly.TryParseExact(chargeBasisTime, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out var time))
-            { error = "기존 만료 시각을 HH:mm 형식으로 입력하세요."; return false; }
+            if (!CalendarTimeInput.TryParse(chargeBasisTime, out var time))
+            { error = "기존 만료 시각을 21:30 또는 2130처럼 입력하세요. (00:00~23:59)"; return false; }
             basisTime = time;
         }
         expiry = SubscriptionTime.ExtendDuration(previous?.When, chargeDays, chargeHours, chargeMinutes, model.Now, basisTime);

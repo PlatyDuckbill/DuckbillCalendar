@@ -8,10 +8,15 @@ internal sealed record PluginReleaseNote(string Version, string Title, IReadOnly
 
 internal static class PluginReleaseNotes
 {
-    public const string CurrentVersion = "0.6.0.0";
+    public const string CurrentVersion = "0.6.0.1";
     public static IReadOnlyList<PluginReleaseNote> Entries { get; } = Array.AsReadOnly(new[]
     {
-        new PluginReleaseNote(CurrentVersion, "일정 파일과 전체 백업", new[]
+        new PluginReleaseNote(CurrentVersion, "시간 입력 편의 개선", new[]
+        {
+            "개인 일정·이용권 만료 시각·공격대 반복 등록에서 21:30 외에 2130, 930처럼 콜론 없는 시각도 입력할 수 있습니다.",
+            "입력 안내와 오류 메시지에 지원하는 시각 예시를 표시합니다."
+        }, "콜론 없이 입력한 시각도 정확한 시·분으로 인식합니다.", Date: "2026-12-13"),
+        new PluginReleaseNote("0.6.0.0", "일정 파일과 전체 백업", new[]
         {
             "개인 일정과 이용권 만료일을 다른 캘린더에서 사용할 수 있는 .ics 파일로 내보낼 수 있습니다.",
             ".ics 일정 파일을 미리 보고 중복을 제외해 개인 일정으로 가져올 수 있습니다.",

@@ -6,5 +6,6 @@
     <Compile Include="../../src/DuckbillCalendar.Plugin/CalendarModel.cs" Link="CalendarModel.cs" />
     <Compile Include="../../src/DuckbillCalendar.Plugin/CalendarModel.Notifications.cs" Link="CalendarModel.Notifications.cs" />
     <Compile Include="../../src/DuckbillCalendar.Plugin/CalendarModel.WeeklySchedules.cs" Link="CalendarModel.WeeklySchedules.cs" />
+    <Compile Include="../../src/DuckbillCalendar.Plugin/UI/GameThemePalette.cs" Link="GameThemePalette.cs" />
   </ItemGroup>
 </Project>

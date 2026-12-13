@@ -4,10 +4,13 @@
 
 ```powershell
 dotnet run --project tests/DuckbillCalendar.ImGui.Checks
+dotnet run --project tests/DuckbillCalendar.ImGui.Checks -- --time-input-only
 dotnet run --project tests/DuckbillCalendar.ImGui.Checks -- --preview 1060 720 midnight
 dotnet run --project tests/DuckbillCalendar.ImGui.Checks -- --preview 1320 1050 cloud
 dotnet run --project tests/DuckbillCalendar.ImGui.Checks -- --preview 620 480 midnight 2
 ```
+
+`--time-input-only`는 개인 일정·이용권 만료 시각의 `21:30`/`2130`/`930` 실제 키보드 입력과 저장·재열기, 잘못된 시각 거부, 충전 기준 시각, 반복 등록을 1/1.5/2배율에서 독립적으로 검사한다.
 
 571개 검사는3테마×3크기×3배율, 도구 줄바꿈·달력 면적·빈 상세 제거·새소식 너비·설정 내 이용권, 실제 날짜/표식 클릭, 날짜 팝업, 휠 방향/분수/영역/보조키/팝업/연도 경계,6주 월, native 미니 달력 날짜 선택/시각 입력, 이름 없는90일 등록과 잘못된 일수를 확인한다. 넓은 도구 한 줄 배치, 색상·아이콘 편집 폭, 분류 스타일 일치·기본값 복원, 오늘/내일 요약과 전장 날짜 칸 선택의 독립을 추가했다. 사용자 분류 생성·개인 일정 지정·분류/개별 알림 시점 저장·250개 일정의12건 페이지 조회와 작은 창 저장 버튼을 검사한다.
 

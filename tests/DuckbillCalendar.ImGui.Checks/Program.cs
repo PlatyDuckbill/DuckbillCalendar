@@ -7,6 +7,12 @@ using DuckbillCalendar.Core;
 using DuckbillCalendar.Infrastructure;
 using DuckbillCalendar.Plugin;
 
+if (args.Contains("--time-input-only"))
+{
+    TimeInputUiChecks.Run();
+    return;
+}
+
 if (args.Length == 2 && args[0] == "--inspect-plugin")
 {
     var assembly = Assembly.LoadFile(Path.GetFullPath(args[1]));
@@ -36,6 +42,7 @@ if (args.Contains("--preview"))
         args.Length > 3 ? args[3] : "midnight", args.Length > 4 ? float.Parse(args[4], CultureInfo.InvariantCulture) : 1);
     return;
 }
+TimeInputUiChecks.Run();
 var checks = new List<string>();
 void Check(bool condition, string label) { if (!condition) throw new InvalidOperationException("FAIL: " + label); checks.Add(label); }
 var root = Directory.GetCurrentDirectory();
@@ -46,7 +53,9 @@ var bundle = File.ReadAllBytes(Path.Combine(root, "data/live/kr-calendar.snapsho
 var now = new DateTimeOffset(2026, 11, 13, 12, 0, 0, TimeSpan.FromHours(9));
 var rows = new List<string> { "scale,theme,width,height,canvasHeight,gridHeight,hostScroll" };
 var flags = BindingFlags.Instance | BindingFlags.NonPublic;
-Check(PluginReleaseNotes.Entries.Count == 4 && PluginReleaseNotes.Entries[0].Version == PluginReleaseNotes.CurrentVersion && PluginReleaseNotes.Entries[0].Title == "화면과 업데이트 안내 정리" && PluginReleaseNotes.Entries[1].Version == "0.4.0.1" && PluginReleaseNotes.Entries[2].Version == "0.4.0.0" && PluginReleaseNotes.Entries[3] is { Version: "0.3.2.0", Title: "최초 배포" },"History shows the design candidate and preserves earlier public releases");
+Check(PluginReleaseNotes.Entries[0] is { Version: PluginReleaseNotes.CurrentVersion, Title: "시간 입력 편의 개선" } &&
+    PluginReleaseNotes.Entries.Skip(1).Select(e => e.Version).SequenceEqual(new[] { "0.6.0.0", "0.5.0.0", "0.4.0.1", "0.4.0.0", "0.3.2.0" }),
+    "History shows the current time input release and preserves earlier public releases");
 foreach (var scale in new[] { 1f, 1.5f, 2f })
 {
     unsafe

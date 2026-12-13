@@ -113,7 +113,7 @@
     <value>선택한 로컬 계정 프로필에만 저장합니다.</value>
   </data>
   <data name="EntryTime" xml:space="preserve">
-    <value>시각 (HH:mm, KST)</value>
+    <value>시각 (21:30 또는 2130, KST)</value>
   </data>
   <data name="EntryTitle" xml:space="preserve">
     <value>이름</value>
@@ -167,7 +167,7 @@
     <value>정해진 DuckbillCalendar 공개 피드 주소만 사용할 수 있습니다.</value>
   </data>
   <data name="InvalidTime" xml:space="preserve">
-    <value>정확한 시각을 HH:mm으로 입력하거나 날짜만 입력을 선택하세요.</value>
+    <value>정확한 시각을 21:30 또는 2130처럼 입력하거나 날짜만 입력을 선택하세요.</value>
   </data>
   <data name="KindBag" xml:space="preserve">
     <value>초코보 가방 이용권</value>

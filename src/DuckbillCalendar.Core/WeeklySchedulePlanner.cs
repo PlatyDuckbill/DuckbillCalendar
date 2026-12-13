@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace DuckbillCalendar.Core;
 
 public sealed record WeeklyScheduleDay(DayOfWeek Day, string Time);
@@ -40,7 +38,7 @@ public static class WeeklySchedulePlanner
         {
             if (day is null || !Enum.IsDefined(day.Day)) { errors.Add("InvalidWeekday"); continue; }
             if (clocks.ContainsKey(day.Day)) { errors.Add("DuplicateWeekday"); continue; }
-            if (!TimeOnly.TryParseExact(day.Time,["HH:mm","H:mm"],CultureInfo.InvariantCulture,DateTimeStyles.None,out var clock))
+            if (!CalendarTimeInput.TryParse(day.Time,out var clock))
                 errors.Add("InvalidTime:" + (int)day.Day);
             else clocks.Add(day.Day,clock);
         }

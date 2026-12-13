@@ -130,13 +130,14 @@ internal sealed partial class MainWindow
                     if (ImGui.Checkbox(WeeklyDayNames[i],ref weeklySelected[i])) WeeklyChanged();
                     WeeklyDayTargets[WeeklyDays[i]] = ItemCenter();
                     ImGui.TableNextColumn(); ImGui.BeginDisabled(!weeklySelected[i]); ImGui.SetNextItemWidth(-1);
-                    if (ImGui.InputTextWithHint("###weeklyTime","20:00",ref weeklyTimes[i],5)) WeeklyChanged();
+                    if (ImGui.InputTextWithHint("###weeklyTime","21:30 / 2130",ref weeklyTimes[i],5)) WeeklyChanged();
+                    if (ImGui.IsItemHovered()) UiWidgets.Tooltip("한국 시간 · 24시간 형식 · 예: 21:30 또는 2130, 9:30 또는 930");
                     ImGui.EndDisabled(); ImGui.PopID();
                 }
             }
             finally { ImGui.EndTable(); }
         }
-        ImGui.SetNextItemWidth(f * 5); ImGui.InputText("###weeklyCommon",ref weeklyCommonTime,5);
+        ImGui.SetNextItemWidth(f * 8); ImGui.InputTextWithHint("###weeklyCommon","21:30 / 2130",ref weeklyCommonTime,5);
         ContinueRow(ImGui.CalcTextSize("선택한 요일에 시각 적용").X + 20);
         if (GameThemeChrome.SmallButton("선택한 요일에 시각 적용")) { for (var i = 0; i < 7; i++) if (weeklySelected[i]) weeklyTimes[i] = weeklyCommonTime; WeeklyChanged(); }
         if (ImGui.TreeNode("메모 추가###weeklyNote"))
@@ -205,7 +206,7 @@ internal sealed partial class MainWindow
         "InvalidRange" or "InvalidStartDate" => "2020~2100년 안에서 등록할 날짜 범위를 선택하세요.",
         "CapacityExceeded" => "저장 가능한 일정 수를 넘습니다. 등록할 주 수를 줄이세요.",
         "ProfileChanged" => "사용 중인 계정이 바뀌었습니다. 분류와 일정을 확인하고 다시 등록하세요.",
-        _ when code.StartsWith("InvalidTime:",StringComparison.Ordinal) && int.TryParse(code[12..],out var day) && day is >= 0 and <= 6 => CultureInfo.GetCultureInfo("ko").DateTimeFormat.GetDayName((DayOfWeek)day) + " 시각을 HH:mm 형식으로 입력하세요.",
+        _ when code.StartsWith("InvalidTime:",StringComparison.Ordinal) && int.TryParse(code[12..],out var day) && day is >= 0 and <= 6 => CultureInfo.GetCultureInfo("ko").DateTimeFormat.GetDayName((DayOfWeek)day) + " 시각을 21:30 또는 2130처럼 입력하세요. (00:00~23:59)",
         _ => "요일과 시각 설정을 다시 확인하세요."
     };
 }
