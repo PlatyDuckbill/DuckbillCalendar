@@ -119,6 +119,7 @@ internal static class NativePreview
             Frame("housing-calendar", () => { model.SetCalendarVisible(CalendarGroup.Housing,true); model.GoToMonth(2026,11); });
             Frame("housing-details", () => model.GoToMonth(2026,11));
             Frame("housing-day", () => Call("OpenDay",new DateOnly(2026,11,14)));
+            Frame("empty-day", () => { model.SetCalendarVisible(CalendarGroup.Housing, false); Call("OpenDay", new DateOnly(2026,11,11)); });
             Frame("maintenance", () => Call("OpenDay", new DateOnly(2026, 11, 10)));
             Frame("hide-menu", () => Call("OpenDay", new DateOnly(2026, 11, 10)));
             var party = new PersonalEntry { Id = "preview-party", Kind = "personal", Title = "공대 출발", When = CalendarBoundary.Instant(new(2026, 11, 15, 18, 0, 0, TimeSpan.FromHours(9))) };

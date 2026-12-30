@@ -124,7 +124,11 @@ internal sealed partial class MainWindow
                                 if (OfficialEventLinks.IsDetailUrl(url)) model.Post(() => Util.OpenLink(url!));
                                 else activeTab = 1;
                             }
-                            else if (n.BoundaryAt is { } boundary) { activeTab = 0; OpenDay(CalendarEngine.Today(boundary)); }
+                            else if (n.BoundaryAt is { } boundary)
+                            {
+                                var date = CalendarEngine.Today(boundary);
+                                activeTab = 0; model.GoToMonth(date.Year, date.Month); OpenDay(date);
+                            }
                         }
                         if (!n.Read) { ImGui.SameLine(); if (GameThemeChrome.SmallButton("읽음")) model.MarkNotificationsRead(n.Id); }
                         ImGui.Separator();

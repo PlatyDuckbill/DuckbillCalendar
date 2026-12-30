@@ -8,10 +8,16 @@ internal sealed record PluginReleaseNote(string Version, string Title, IReadOnly
 
 internal static class PluginReleaseNotes
 {
-    public const string CurrentVersion = "0.6.0.1";
+    public const string CurrentVersion = "0.6.0.2";
     public static IReadOnlyList<PluginReleaseNote> Entries { get; } = Array.AsReadOnly(new[]
     {
-        new PluginReleaseNote(CurrentVersion, "시간 입력 편의 개선", new[]
+        new PluginReleaseNote(CurrentVersion, "날짜 선택과 상세 화면 개선", new[]
+        {
+            "선택한 날짜를 다시 누르면 선택 강조와 일정 팝업을 해제합니다.",
+            "달력에 함께 보이는 이전·다음 달 날짜를 눌러도 현재 보고 있는 월을 유지합니다.",
+            "날짜 상세의 여백·전장 정보·접기 행을 정리하고 상단에 일정 추가를 배치했습니다."
+        }, "보고 있던 달을 유지하며 날짜별 일정을 편하게 확인할 수 있습니다.", Date: "2026-12-30"),
+        new PluginReleaseNote("0.6.0.1", "시간 입력 편의 개선", new[]
         {
             "개인 일정·이용권 만료 시각·공격대 반복 등록에서 21:30 외에 2130, 930처럼 콜론 없는 시각도 입력할 수 있습니다.",
             "입력 안내와 오류 메시지에 지원하는 시각 예시를 표시합니다."

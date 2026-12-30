@@ -300,8 +300,8 @@ internal sealed partial class CalendarModel
     {
         if (date.Year is < 2020 or > 2100) return;
         if (ViewMode == CalendarViewMode.Undated) ViewMode = CalendarViewMode.Grid;
+        // Adjacent-month cells select their date without navigating away from the displayed month.
         SelectedDate = date;
-        Year = date.Year; MonthNumber = date.Month;
         ClearEventSelection();
         PanelMode = CalendarPanelMode.Day;
     }

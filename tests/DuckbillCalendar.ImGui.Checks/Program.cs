@@ -53,9 +53,9 @@ var bundle = File.ReadAllBytes(Path.Combine(root, "data/live/kr-calendar.snapsho
 var now = new DateTimeOffset(2026, 11, 13, 12, 0, 0, TimeSpan.FromHours(9));
 var rows = new List<string> { "scale,theme,width,height,canvasHeight,gridHeight,hostScroll" };
 var flags = BindingFlags.Instance | BindingFlags.NonPublic;
-Check(PluginReleaseNotes.Entries[0] is { Version: PluginReleaseNotes.CurrentVersion, Title: "시간 입력 편의 개선" } &&
-    PluginReleaseNotes.Entries.Skip(1).Select(e => e.Version).SequenceEqual(new[] { "0.6.0.0", "0.5.0.0", "0.4.0.1", "0.4.0.0", "0.3.2.0" }),
-    "History shows the current time input release and preserves earlier public releases");
+Check(PluginReleaseNotes.Entries[0] is { Version: PluginReleaseNotes.CurrentVersion, Title: "날짜 선택과 상세 화면 개선" } &&
+    PluginReleaseNotes.Entries.Skip(1).Select(e => e.Version).SequenceEqual(new[] { "0.6.0.1", "0.6.0.0", "0.5.0.0", "0.4.0.1", "0.4.0.0", "0.3.2.0" }),
+    "History shows the current calendar usability release and preserves earlier public releases");
 foreach (var scale in new[] { 1f, 1.5f, 2f })
 {
     unsafe
@@ -178,10 +178,41 @@ foreach (var scale in new[] { 1f, 1.5f, 2f })
             Check(HasDateOutline(date),$"The selected date remains outlined behind the day popup at {scale}x");
             var popup = Find("DaySchedule");
             Check(popup.Size.X <= io.DisplaySize.X && popup.Size.Y <= io.DisplaySize.Y, $"Day popup fits viewport at {scale}x");
+            Vector2 DateTargetOutsidePopup(DateOnly targetDate)
+            {
+                var index = targetDate.DayNumber - first.DayNumber;
+                var origin = main.GridOrigin + new Vector2(index % 7 * main.GridCellWidth, f * 1.8f + index / 7 * main.GridRowHeight);
+                var currentPopup = Find("DaySchedule");
+                foreach (var offset in new[] { new Vector2(.1f, .1f), new Vector2(.9f, .1f), new Vector2(.1f, .9f), new Vector2(.9f, .9f) })
+                {
+                    var target = origin + offset * new Vector2(main.GridCellWidth, main.GridRowHeight);
+                    if (currentPopup.Handle == null || target.X < currentPopup.Pos.X || target.X >= currentPopup.Pos.X + currentPopup.Size.X ||
+                        target.Y < currentPopup.Pos.Y || target.Y >= currentPopup.Pos.Y + currentPopup.Size.Y) return target;
+                }
+                throw new InvalidOperationException("Date cell is fully covered by the popup");
+            }
+            var reclick = DateTargetOutsidePopup(date);
+            Click(reclick, false); Click(reclick, true); Click(reclick, false); Frame(1320,1050);
+            Check(!model.HasDateFocus && model.PanelMode == CalendarPanelMode.Month && model.SelectedEventId is null &&
+                model.SelectedPhaseId is null && model.SelectedEdge is null && Find("DaySchedule").Handle == null && !HasDateOutline(date),
+                $"Reclicking the selected date clears focus and closes its popup without reopening on release at {scale}x");
+            Click(point, false); Click(point, true); Click(point, false); Frame(1320,1050);
+            Check(model.HasDateFocus && model.SelectedDate == date && Find("DaySchedule").Handle != null && HasDateOutline(date),
+                $"Clicking the cleared date selects it and opens its popup again at {scale}x");
+            var otherDate = new DateOnly(2027, 2, 23);
+            var otherPoint = DateTargetOutsidePopup(otherDate);
+            Click(otherPoint, false); Click(otherPoint, true); Click(otherPoint, false); Frame(1320,1050);
+            Check(model.SelectedDate == otherDate && model.HasDateFocus && Find("DaySchedule").Handle != null && HasDateOutline(otherDate),
+                $"One outside click switches the open popup to another date without toggling it off on release at {scale}x");
+            Call("OpenDay", date); Frame(1320,1050);
             ClosePopups();
             Frame(1320,1050);
             Check(HasDateOutline(date),$"Closing the popup retains the selected date emphasis at {scale}x");
             var markerPoint = main.GridOrigin + new Vector2(dayIndex % 7 * main.GridCellWidth + 25, f * 1.8f + dayIndex / 7 * main.GridRowHeight + f * 2.3f);
+            Click(markerPoint, false); Click(markerPoint, true); Click(markerPoint, false);
+            Frame(1320,1050);
+            Check(!model.HasDateFocus && Find("DaySchedule").Handle == null && !HasDateOutline(date),
+                $"Marker reclick also clears a selected date after its popup was dismissed at {scale}x");
             Click(markerPoint, false); Click(markerPoint, true); Click(markerPoint, false);
             Check(model.PanelMode == CalendarPanelMode.Day && model.SelectedDate == date && model.SelectedEventId is null, $"Marker opens the same complete date popup at {scale}x");
             ClosePopups();
@@ -189,7 +220,24 @@ foreach (var scale in new[] { 1f, 1.5f, 2f })
             var adjacent = new DateOnly(2027, 3, 1); var adjacentIndex = adjacent.DayNumber - first.DayNumber;
             var adjacentPoint = main.GridOrigin + new Vector2((adjacentIndex % 7 + .5f) * main.GridCellWidth, f * 1.8f + (adjacentIndex / 7 + .6f) * main.GridRowHeight);
             Click(adjacentPoint, false, 1320, 1400); Click(adjacentPoint, true, 1320, 1400); Click(adjacentPoint, false, 1320, 1400);
-            Check(model.MonthNumber == 3 && model.SelectedDate == adjacent, $"Clicking an adjacent month date synchronizes the month heading at {scale}x");
+            Frame(1320,1400);
+            Check(model.Year == 2027 && model.MonthNumber == 2 && model.SelectedDate == adjacent && model.HasDateFocus &&
+                Find("DaySchedule").Handle != null && HasDateOutline(adjacent), $"Clicking March 1 keeps February visible and opens the adjacent date's popup at {scale}x");
+            var adjacentReclick = DateTargetOutsidePopup(adjacent);
+            Click(adjacentReclick, false,1320,1400); Click(adjacentReclick, true,1320,1400); Click(adjacentReclick, false,1320,1400); Frame(1320,1400);
+            Check(model.MonthNumber == 2 && !model.HasDateFocus && Find("DaySchedule").Handle == null && !HasDateOutline(adjacent),
+                $"Reclicking the adjacent date clears it while keeping February visible at {scale}x");
+            var previousDate = new DateOnly(2027, 1, 31);
+            var previousPoint = DateTargetOutsidePopup(previousDate);
+            Click(previousPoint,false,1320,1400); Click(previousPoint,true,1320,1400); Click(previousPoint,false,1320,1400); Frame(1320,1400);
+            Check(model.Year == 2027 && model.MonthNumber == 2 && model.SelectedDate == previousDate && model.HasDateFocus &&
+                Find("DaySchedule").Handle != null && HasDateOutline(previousDate), $"Clicking January 31 also keeps February visible at {scale}x");
+            ClosePopups();
+            Call("OpenDay", adjacent); Frame(1320,1400); Frame(1320,1400);
+            var dayAdd = main.DayAddTarget;
+            Click(dayAdd,false,1320,1400); Click(dayAdd,true,1320,1400); Click(dayAdd,false,1320,1400); Frame(1320,1400);
+            Check(Read<bool>("editorOpen") && Read<string>("editDate") == "2027-03-01" && model.MonthNumber == 2 && Find("DaySchedule").Handle == null,
+                $"Popup header adds an entry for its adjacent selected date while keeping the displayed month at {scale}x");
             ClosePopups();
             model.GoToMonth(2027, 2); model.Tick(now); Frame(1320, 1050);
             var hover = main.GridOrigin + new Vector2(30, f * 3);

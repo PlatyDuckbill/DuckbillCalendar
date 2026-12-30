@@ -204,6 +204,17 @@ using (var uxWorkspace = new CalendarWorkspace(Path.Combine(root, "product-flows
     Check(february19.Count(h => h.Edge == "end") == 2 && february19.Last().Phase.Id == "early-access" &&
         ux.MonthAgenda.Last().Phase.Id == "release" && ux.MonthAgenda.Last().Boundary.Kind == "date",
         "Month agenda preserves simultaneous purchase ends and exact early start, then date-only release");
+    foreach (var adjacentDate in new[] { new DateOnly(2027, 1, 31), new DateOnly(2027, 3, 1) })
+    {
+        ux.SelectDate(adjacentDate); ux.Tick(now);
+        Check(ux.Year == 2027 && ux.MonthNumber == 2 && ux.Calendar!.Month == 2 &&
+            ux.SelectedDate == adjacentDate && ux.PanelMode == CalendarPanelMode.Day && ux.HasDateFocus &&
+            ux.DayItems.SequenceEqual(CalendarEngine.DayEvents(ux.CalendarEvents, adjacentDate, includeOngoing: true)),
+            "Selecting an adjacent date keeps February visible and projects the selected date's own agenda");
+        ux.ShowMonthOverview(); ux.Tick(now);
+        Check(ux.Year == 2027 && ux.MonthNumber == 2 && !ux.HasDateFocus && ux.SelectedEventId is null && ux.SelectedPhaseId is null && ux.SelectedEdge is null,
+            "Clearing adjacent-date focus returns to the displayed month overview");
+    }
     ux.SelectDate(new(2027, 2, 19)); ux.Tick(now);
     Check(ux.PanelMode == CalendarPanelMode.Day && ux.HasDateFocus && ux.SelectedEventId is null && ux.SelectedPhaseId is null &&
         ux.DayBoundaryItems.Count == 3 && ux.DayBoundaryItems.All(i => !i.Ongoing),

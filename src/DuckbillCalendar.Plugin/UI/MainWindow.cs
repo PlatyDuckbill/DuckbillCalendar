@@ -38,8 +38,10 @@ internal sealed partial class MainWindow : Window
     private int jumpYear, jumpMonth;
     private float monthWheelRemainder;
     private bool dayPopupRequest;
+    private bool dayPopupCloseRequest;
     private int dayPopupDrawFrame = -1;
     private bool forwardDayGridClick;
+    private bool suppressDayGridClickUntilRelease;
     private bool resetOngoingSection;
     private DateOnly? revealDate;
     private DateOnly? measuredDayPopupDate;
@@ -49,6 +51,7 @@ internal sealed partial class MainWindow : Window
     internal Vector2 PickerNextMonthTarget { get; private set; }
     internal Dictionary<DateOnly, Vector2> DatePickerTargets { get; } = [];
     internal Vector2 OngoingToggleCenter { get; private set; }
+    internal Vector2 DayAddTarget { get; private set; }
     internal bool OngoingSectionExpanded { get; private set; }
     internal Dictionary<string, Vector2> CardMenuTargets { get; } = [];
     internal Dictionary<string, Vector2> HideItemTargets { get; } = [];
@@ -151,7 +154,11 @@ internal sealed partial class MainWindow : Window
                 revealDate = null;
             }
         }
-        finally { ImGui.EndChild(); }
+        finally
+        {
+            ImGui.EndChild();
+            if (!ImGui.IsMouseDown(ImGuiMouseButton.Left)) suppressDayGridClickUntilRelease = false;
+        }
     }
     private void DrawCalendarActions()
     {
@@ -414,7 +421,7 @@ internal sealed partial class MainWindow : Window
                 draw.AddLine(pos, new(end.X, pos.Y), line);
                 if (c > 0) draw.AddLine(pos, new(pos.X, end.Y), columnLine);
                 ImGui.SetCursorScreenPos(pos + new Vector2(2));
-                if (ImGui.InvisibleButton("###day." + UiText.Date(day.Date), new(cellWidth - 4, rowHeight - 4))) OpenDay(day.Date);
+                if (ImGui.InvisibleButton("###day." + UiText.Date(day.Date), new(cellWidth - 4, rowHeight - 4))) ToggleDay(day.Date);
                 ImGui.SetItemAllowOverlap();
                 if (ImGui.IsItemHovered()) draw.AddRectFilled(pos + Vector2.One, end - Vector2.One, ImGui.ColorConvertFloat4ToU32(Accent with { W = .04f }));
                 var number = day.Date.Day.ToString(CultureInfo.InvariantCulture);
@@ -463,7 +470,7 @@ internal sealed partial class MainWindow : Window
                     var entry = entries[i]; var item = entry.Primary;
                     var point = pos + new Vector2(5, pointTop + offset);
                     DrawCalendarButton(point, new(cellWidth - 10, heights[i] - 3), item.Event, item.Phase,
-                        "point." + UiText.Date(day.Date) + "." + i, CalendarMarkerLabel(entry), () => OpenDay(day.Date), entry.Group == CalendarDisplayGroup.Update ? UiIcon.Server : ScheduleIcon(entry.Category), entry.Category,
+                        "point." + UiText.Date(day.Date) + "." + i, CalendarMarkerLabel(entry), () => ToggleDay(day.Date), entry.Group == CalendarDisplayGroup.Update ? UiIcon.Server : ScheduleIcon(entry.Category), entry.Category,
                         CalendarPointStatus(entry), wrapTitle: true);
                     offset += heights[i];
                 }
@@ -475,7 +482,7 @@ internal sealed partial class MainWindow : Window
                     var size = new Vector2(ImGui.CalcTextSize(label).X * scale + f * .25f, f * 1.05f);
                     var morePos = new Vector2(cellWidth >= f * 4 ? pos.X + f * 2.1f : end.X - size.X - f * .15f, datePos.Y);
                     ImGui.SetCursorScreenPos(morePos);
-                    if (ImGui.InvisibleButton("###more." + UiText.Date(day.Date), size)) OpenDay(day.Date);
+                    if (ImGui.InvisibleButton("###more." + UiText.Date(day.Date), size)) ToggleDay(day.Date);
                     draw.AddRectFilled(morePos, morePos + size, ImGui.ColorConvertFloat4ToU32(Accent with { W = .09f }), 3);
                     draw.AddText(ImGui.GetFont(), f * scale, morePos + new Vector2(f * .12f, f * .1f), ImGui.GetColorU32(ImGuiCol.TextDisabled), label);
                     if (ImGui.IsItemHovered()) UiWidgets.Tooltip(more + "개 더 보기 · 클릭하면 날짜의 전체 일정을 엽니다.");
@@ -487,7 +494,7 @@ internal sealed partial class MainWindow : Window
                 var size = new Vector2((bar.EndColumn - bar.StartColumn + 1) * cellWidth - 10, markerHeight - 4);
                 DrawCalendarButton(pos, size, bar.Event, bar.Phase, "bar." + w + "." + bar.Event.Id + "." + bar.Phase.Id,
                     (bar.ContinuesBefore ? "‹ " : "") + bar.Event.Title + (bar.ContinuesAfter ? " ›" : ""),
-                    () => OpenDay(week.StartsOn.AddDays(Math.Clamp((int)((ImGui.GetIO().MousePos.X - row.X) / cellWidth), bar.StartColumn, bar.EndColumn))));
+                    () => ToggleDay(week.StartsOn.AddDays(Math.Clamp((int)((ImGui.GetIO().MousePos.X - row.X) / cellWidth), bar.StartColumn, bar.EndColumn))));
             }
         }
         draw.AddRect(origin + new Vector2(.5f, weekdayHeight), origin + new Vector2(width - .5f, weekdayHeight + model.Calendar.Weeks.Count * rowHeight - .5f), line, 2);
@@ -500,10 +507,21 @@ internal sealed partial class MainWindow : Window
         ImGui.SetCursorScreenPos(origin);
         ImGui.Dummy(new(width, weekdayHeight + model.Calendar.Weeks.Count * rowHeight));
     }
+    private void ToggleDay(DateOnly date)
+    {
+        if (suppressDayGridClickUntilRelease || date.Year is < 2020 or > 2100) return;
+        if (!model.HasDateFocus || model.SelectedDate != date) { OpenDay(date); return; }
+        searchFocusEventId = searchFocusPhaseId = "";
+        revealDate = null;
+        dayPopupRequest = false;
+        dayPopupCloseRequest = true;
+        model.ShowMonthOverview();
+    }
     private void OpenDay(DateOnly date)
     {
         if (date.Year is < 2020 or > 2100) return;
         searchFocusEventId = searchFocusPhaseId = "";
+        dayPopupCloseRequest = false;
         revealDate = date;
         model.SelectDate(date); dayPopupRequest = true; resetOngoingSection = true;
     }
@@ -519,40 +537,61 @@ internal sealed partial class MainWindow : Window
         if (relative.X < 0 || relative.X >= width || relative.Y < 0 || relative.Y >= calendar.Weeks.Count * rowHeight) return;
         var column = Math.Clamp((int)(relative.X / (width / 7)), 0, 6);
         var week = (int)(relative.Y / rowHeight);
-        OpenDay(calendar.Weeks[week].Days[column].Date);
+        ToggleDay(calendar.Weeks[week].Days[column].Date);
+        // The forwarded press already handled this click; ignore native button activation on release.
+        suppressDayGridClickUntilRelease = true;
     }
     private void DrawDayDetailHeading(string? frontlineMap)
     {
         var f = ImGui.GetFontSize();
         var p = GameThemeScope.Current!;
-        var start = ImGui.GetCursorScreenPos();
+        var startX = ImGui.GetCursorPosX();
         var width = ImGui.GetContentRegionAvail().X;
-        var height = f * (frontlineMap is null ? 2.4f : 3.7f);
-        ImGui.Dummy(new(width, height));
-        var next = ImGui.GetCursorScreenPos();
-        var draw = ImGui.GetWindowDrawList();
-        draw.AddRectFilled(start, start + new Vector2(width, height), ImGui.GetColorU32(p.Field with { W = .45f }), 3);
-        draw.AddRectFilled(start, start + new Vector2(3, height), ImGui.GetColorU32(Accent), 2);
-        ImGui.SetCursorScreenPos(start + new Vector2(f * .8f, f * .45f));
         UiWidgets.Heading(model.SelectedDate.ToString("M월 d일 (ddd)", CultureInfo.GetCultureInfo("ko")), 1.35f);
+        var addWidth = ImGui.CalcTextSize("+ 일정 추가").X + ImGui.GetStyle().FramePadding.X * 2;
+        if (ImGui.GetItemRectSize().X + f + addWidth <= width) ImGui.SameLine(startX + width - addWidth);
+        ImGui.PushStyleColor(ImGuiCol.Button, p.Accent with { W = .08f });
+        ImGui.PushStyleColor(ImGuiCol.ButtonHovered, p.Accent with { W = .16f });
+        ImGui.PushStyleColor(ImGuiCol.ButtonActive, p.Accent with { W = .24f });
+        ImGui.PushStyleColor(ImGuiCol.Text, p.Accent);
+        ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0);
+        try { if (ImGui.SmallButton("+ 일정 추가###day.add")) OpenEditor(); }
+        finally { ImGui.PopStyleVar(); ImGui.PopStyleColor(4); }
+        DayAddTarget = ItemCenter();
         if (frontlineMap is not null)
         {
-            var icon = ImGui.GetCursorScreenPos();
-            ImGui.Dummy(new(f, f));
-            UiWidgets.DrawIcon(UiIcon.Swords, icon + new Vector2(0, f * .1f), f * .8f, ImGui.GetColorU32(p.Muted));
-            ImGui.SameLine(); UiWidgets.Secondary("전장 · " + frontlineMap);
+            var row = ImGui.GetCursorScreenPos();
+            var rowHeight = f * 1.35f;
+            ImGui.Dummy(new(width, rowHeight));
+            UiWidgets.DrawIcon(UiIcon.Swords, Vector2.Round(row + new Vector2(0, (rowHeight - f * .75f) / 2)), f * .75f, ImGui.GetColorU32(p.Muted));
+            ImGui.GetWindowDrawList().AddText(Vector2.Round(row + new Vector2(f * 1.2f, (rowHeight - f) / 2)), ImGui.GetColorU32(p.Muted), "전장 · " + frontlineMap);
         }
-        ImGui.SetCursorScreenPos(next);
+        ImGui.Dummy(new(0, f * .35f));
+        ImGui.Separator();
+        ImGui.Dummy(new(0, f * .35f));
     }
     private void DrawDayPopup()
     {
         var f = ImGui.GetFontSize();
         OngoingSectionExpanded = false;
+        if (dayPopupCloseRequest)
+        {
+            model.Tick(model.Now);
+            dayPopupCloseRequest = false;
+            if (ImGui.BeginPopup("###DaySchedule"))
+            {
+                ImGui.CloseCurrentPopup();
+                ImGui.EndPopup();
+            }
+            return;
+        }
         if (dayPopupRequest) { model.Tick(model.Now); ImGui.OpenPopup("###DaySchedule"); dayPopupRequest = false; }
         var work = ImGui.GetMainViewport().WorkSize;
-        ImGui.SetNextWindowSizeConstraints(new(Math.Min(f * 29, work.X - 30), 0), new(Math.Min(f * 35, work.X - 30), work.Y - f * 3));
+        var popupWidth = Math.Min(f * 27, work.X - 30);
+        ImGui.SetNextWindowSizeConstraints(new(popupWidth, 0), new(popupWidth, work.Y - f * 3));
         PositionSearchDayPopup();
-        if (!ImGui.BeginPopup("###DaySchedule")) return;
+        ImGui.PushStyleVar(ImGuiStyleVar.WindowPadding, new Vector2(MathF.Round(f * .95f), MathF.Round(f * .8f)));
+        if (!ImGui.BeginPopup("###DaySchedule")) { ImGui.PopStyleVar(); return; }
         try
         {
             dayPopupDrawFrame = ImGui.GetFrameCount();
@@ -561,7 +600,6 @@ internal sealed partial class MainWindow : Window
             DrawDayDetailHeading(field?.Map);
             if (SpecialCalendarDays.IsOguDay(model.SelectedDate)) DrawOguDayHeading();
             DrawHousingDayDetail(model.SelectedDate);
-            GameThemeChrome.SectionLabel(UiText.Get("DayDirectSchedules"));
             var preview = SearchHiddenPreview(); SearchHiddenPreviewShown = preview.Count > 0;
             if (preview.Count > 0)
             {
@@ -570,17 +608,26 @@ internal sealed partial class MainWindow : Window
             }
             var direct = model.DayDisplayEntries.Where(e => !e.Ongoing).OrderByDescending(e => e.Members.Any(m => m.Event.Id == searchFocusEventId && m.Phase.Id == searchFocusPhaseId)).ToArray();
             var ongoing = model.DayDisplayEntries.Where(e => e.Ongoing).ToArray();
+            if (direct.Length > 0) GameThemeChrome.SectionLabel(UiText.Get("DayDirectSchedules"));
             if (direct.Length == 0 && preview.Count == 0)
             {
-                MutedWrapped("이날 시작·마감하거나 직접 등록한 일정은 없습니다.");
-                if (UiWidgets.IconButton("emptyDay.add", UiIcon.Plus, "개인 일정 추가", true, Accent)) { OpenEditor(); ImGui.CloseCurrentPopup(); }
+                MutedWrapped("이날 시작·마감하는 일정이 없습니다.");
+                ImGui.Dummy(new(0, f * .4f));
             }
             foreach (var entry in direct) DrawScheduleCard(entry, compact: false);
             if (ongoing.Length > 0)
             {
                 ImGui.Spacing();
                 if (resetOngoingSection) ImGui.SetNextItemOpen(false, ImGuiCond.Always);
-                var expanded = GameThemeChrome.Disclosure(UiText.Get("DayOngoingEvents", ongoing.Length) + "###ongoingEvents");
+                var p = GameThemeScope.Current!;
+                ImGui.PushStyleVar(ImGuiStyleVar.FramePadding, new Vector2(f * .45f, f * .4f));
+                ImGui.PushStyleVar(ImGuiStyleVar.FrameBorderSize, 0);
+                ImGui.PushStyleColor(ImGuiCol.Header, p.Field with { W = .3f });
+                ImGui.PushStyleColor(ImGuiCol.HeaderHovered, p.Hover with { W = .6f });
+                ImGui.PushStyleColor(ImGuiCol.HeaderActive, p.Pressed with { W = .7f });
+                bool expanded;
+                try { expanded = ImGui.CollapsingHeader(UiText.Get("DayOngoingEvents", ongoing.Length) + "###ongoingEvents"); }
+                finally { ImGui.PopStyleColor(3); ImGui.PopStyleVar(2); }
                 OngoingToggleCenter = (ImGui.GetItemRectMin() + ImGui.GetItemRectMax()) / 2;
                 OngoingSectionExpanded = expanded;
                 if (expanded)
@@ -594,7 +641,7 @@ internal sealed partial class MainWindow : Window
             measuredDayPopupPosition = ImGui.GetWindowPos(); measuredDayPopupSize = ImGui.GetWindowSize();
             if (ruleRequest || editorRequest || entryDeleteRequest) ImGui.CloseCurrentPopup();
         }
-        finally { ImGui.EndPopup(); }
+        finally { ImGui.EndPopup(); ImGui.PopStyleVar(); }
     }
     private void PositionSearchDayPopup()
     {
